@@ -1,2 +1,87 @@
-# airbnb-mlops
-Educational MLOps project (S3, sklearn Pipeline, Docker Compose, FastAPI)
+# Airbnb MLOps
+
+Учебный проект по курсу ML/DLOps.
+
+## Описание проекта
+
+Цель проекта - реализация воспроизводимого ML-процесса: чтение данных из S3, обучение модели машинного обучения, сохранение sklearn Pipeline и развёртывание API с помощью Docker Compose.
+
+Планируемая задача машинного обучения - регрессия, предсказание стоимости аренды жилья на основе данных Inside Airbnb.
+
+## Источник данных
+
+Данные хранятся в Yandex Object Storage (S3-совместимое хранилище).
+
+| Параметр | Значение |
+|---|---|
+| Endpoint | https://storage.yandexcloud.net |
+| Region | ru-central1 |
+| Bucket | mlops26-course-bucket |
+| Key | prepared/listings.csv |
+
+Данные считываются напрямую из S3 с помощью boto3. Предварительное ручное скачивание не требуется.
+
+## Структура проекта
+
+- `01_read_data.ipynb` - чтение данных из S3 и проверка резервного чтения.
+- `.env.example` - шаблон настроек окружения.
+- `.gitignore` - исключения для Git.
+- `README.md` - документация проекта.
+
+## Настройка окружения
+
+Для работы используется Python и VS Code с расширениями Python и Jupyter.
+
+Создание виртуального окружения в Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+Установка зависимостей:
+
+```powershell
+python -m pip install boto3 pandas python-dotenv ipykernel
+```
+
+## Настройка доступа к S3
+
+Создайте файл `.env` на основе `.env.example`:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Заполните следующие переменные:
+
+- `AWS_ACCESS_KEY_ID` - идентификатор ключа доступа.
+- `AWS_SECRET_ACCESS_KEY` - секретный ключ доступа.
+- `S3_ENDPOINT_URL` - адрес S3-хранилища.
+- `S3_REGION` - регион хранилища.
+- `S3_BUCKET` - имя бакета.
+- `S3_KEY` - ключ объекта.
+
+Ключи доступа предоставляются преподавателем курса. Файл `.env` не добавляется в Git.
+
+## Запуск
+
+1. Откройте проект в VS Code.
+2. Откройте `01_read_data.ipynb`.
+3. Выберите Python Kernel из виртуального окружения `.venv`.
+4. Выполните все ячейки последовательно (Run All).
+
+Ноутбук проверяет чтение данных напрямую из S3, автоматически создаёт локальную резервную копию и проверяет чтение из неё при недоступности объекта.
+
+Локальная копия сохраняется в `data/train.csv` и не добавляется в Git.
+
+## Этапы реализации
+
+- [x] Создание репозитория и настройка окружения.
+- [x] Чтение данных из S3.
+- [ ] Обучение ML-модели.
+- [ ] Создание sklearn Pipeline.
+- [ ] Docker Batch.
+- [ ] FastAPI и Docker Compose.
+
+Каждый этап реализуется в отдельной feature-ветке с последующим Pull Request в main.
