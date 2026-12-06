@@ -1,198 +1,41 @@
-# Airbnb MLOps
+# Airbnb Price Prediction - ML/DL Ops Course Project
 
-Учебный проект по курсу ML/DLOps.
+Учебный проект по дисциплине ML/DL Ops.
 
-## Описание проекта
+Проект реализует полный цикл машинного обучения: от получения данных из S3 и обучения модели до контейнеризации и развертывания REST API.
 
-Цель проекта - реализация воспроизводимого ML-процесса: чтение данных из S3, обучение модели машинного обучения, сохранение sklearn Pipeline и развёртывание API с помощью Docker Compose.
+Основная цель проекта - воспроизводимость обучения, сериализация модели, контейнеризация и автоматизация запуска ML-сервиса.
 
-Планируемая задача машинного обучения - регрессия, предсказание стоимости аренды жилья на основе данных Inside Airbnb.
+## Быстрый запуск
 
-## Источник данных
+### Требования
 
-Данные хранятся в Yandex Object Storage (S3-совместимое хранилище).
+- Git
+- Docker
+- Docker Compose
+- Доступ к S3 Object Storage
 
-| Параметр | Значение |
-|---|---|
-| Endpoint | https://storage.yandexcloud.net |
-| Region | ru-central1 |
-| Bucket | mlops26-course-bucket |
-| Key | prepared/listings.csv |
+### Настройка
 
-Данные считываются напрямую из S3 с помощью boto3. Предварительное ручное скачивание не требуется.
+Клонируйте репозиторий и перейдите в его директорию.
 
-## Структура проекта
+Создайте локальный файл `.env` на основе `.env.example`.
 
-- `01_read_data.ipynb` — чтение данных из S3 и проверка резервного чтения.
-- `01_training.ipynb` — подготовка данных, обучение линейной регрессии и оценка качества модели.
-- `02_pipeline.ipynb` — обучение, сохранение и загрузка sklearn Pipeline.
-- `artifacts/model.pkl` — локальный артефакт обученного Pipeline (не хранится в Git).
-- `src/data.py` — чтение и подготовка данных.
-- `src/train.py` — обучение, оценка и сохранение Pipeline.
-- `src/__init__.py` — инициализация Python-пакета.
-- `Dockerfile.train` — образ контейнера обучения.
-- `compose.yaml` — конфигурация Docker Compose.
-- `.dockerignore` — исключения для контекста сборки Docker.
-- `requirements.txt` — зависимости проекта с зафиксированными версиями.
-- `.env.example` — шаблон настроек окружения.
-- `.gitignore` — исключения для Git.
-- `README.md` — документация проекта.
-
-
-## Настройка окружения
-
-Для работы используется Python и VS Code с расширениями Python и Jupyter.
-
-Создание виртуального окружения в Windows PowerShell:
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-Установка зависимостей:
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-## Настройка доступа к S3
-
-Создайте файл `.env` на основе `.env.example`:
+Windows PowerShell:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Заполните следующие переменные:
+Linux / macOS:
 
-- `AWS_ACCESS_KEY_ID` - идентификатор ключа доступа.
-- `AWS_SECRET_ACCESS_KEY` - секретный ключ доступа.
-- `S3_ENDPOINT_URL` - адрес S3-хранилища.
-- `S3_REGION` - регион хранилища.
-- `S3_BUCKET` - имя бакета.
-- `S3_KEY` - ключ объекта.
-
-Ключи доступа предоставляются преподавателем курса. Файл `.env` не добавляется в Git.
-
-## Запуск
-
-1. Откройте проект в VS Code.
-2. Откройте `01_read_data.ipynb`.
-3. Выберите Python Kernel из виртуального окружения `.venv`.
-4. Выполните все ячейки последовательно (Run All).
-
-Ноутбук проверяет чтение данных напрямую из S3, автоматически создаёт локальную резервную копию и проверяет чтение из неё при недоступности объекта.
-
-Локальная копия сохраняется в `data/train.csv` и не добавляется в Git.
-
-## Обучение модели
-
-Задача: регрессия - предсказание стоимости аренды жилья.
-
-Модель: `sklearn.linear_model.LinearRegression`.
-
-Числовые признаки:
-
-- `accommodates`;
-- `bedrooms`;
-- `beds`.
-
-Категориальный признак: `room_type`.
-
-Целевая переменная: `price`.
-
-Предобработка включает заполнение пропусков медианой для числовых признаков, заполнение наиболее частым значением для категориального признака и OneHotEncoder.
-
-Данные разделяются на тренировочную и тестовую выборки в пропорции 80/20 с `random_state=42`. Обучаемые преобразования настраиваются только на тренировочных данных.
-
-Для оценки качества используются MAE, RMSE и R^2.
-
-Для обучения необходимо открыть `01_training.ipynb`, выбрать Kernel из виртуального окружения `.venv` и последовательно выполнить все ячейки (Run All).
-
-
-
-
-## Воспроизводимый sklearn Pipeline
-
-Предобработка признаков и модель LinearRegression объединены в единый `sklearn.pipeline.Pipeline`.
-
-Для обработки разных типов признаков используется `ColumnTransformer`:
-
-- числовые признаки - SimpleImputer со стратегией median;
-- категориальный признак - SimpleImputer со стратегией most_frequent и OneHotEncoder.
-
-Все обучаемые преобразования настраиваются на тренировочных данных.
-
-### Запуск
-
-Откройте `02_pipeline.ipynb` в VS Code, выберите Kernel из виртуального окружения `.venv` и выполните все ячейки (Run All).
-
-В результате будет создан файл `artifacts/model.pkl`, содержащий обученную предобработку и модель.
-
-### Использование сохранённой модели
-
-```python
-import pickle
-import pandas as pd
-
-with open("artifacts/model.pkl", "rb") as file:
-    pipeline = pickle.load(file)
-
-data = pd.DataFrame([
-    {
-        "accommodates": 4,
-        "bedrooms": 2,
-        "beds": 2,
-        "room_type": "Entire home/apt",
-    }
-])
-
-prediction = pipeline.predict(data)
-
-print(prediction)
+```bash
+cp .env.example .env
 ```
 
-Повторное обучение для получения предсказаний не требуется.
+Заполните `AWS_ACCESS_KEY_ID` и `AWS_SECRET_ACCESS_KEY` действительными ключами доступа к S3 хранилищу.
 
-Артефакт модели исключён из Git и создаётся при запуске обучения.
-
-### Метрики базовой модели
-
-| Метрика | Значение |
-|---|---:|
-| MAE | 121.01 |
-| RMSE | 337.08 |
-| R² | 0.1281 |
-
-Для оценки используется тестовая выборка размером 20% от исходных подготовленных данных.
-
-Основная цель проекта - реализация воспроизводимого MLOps-процесса, а не максимизация качества модели.
-
-
-## Docker Batch
-
-Обучение модели реализовано в виде самостоятельного Python-приложения, которое может запускаться локально или внутри Docker-контейнера.
-
-### Локальный запуск
-
-После настройки виртуального окружения и файла `.env` выполните:
-
-```powershell
-python -m src.train
-```
-
-Скрипт получает данные из S3, выполняет подготовку данных, обучает sklearn Pipeline, рассчитывает тестовые метрики и сохраняет модель в `artifacts/model.pkl`.
-
-### Запуск через Docker Compose
-
-Требования:
-
-- Docker;
-- Docker Compose;
-- настроенный файл `.env` с параметрами доступа к S3.
-
-Запустите обучение:
+### Запуск проекта
 
 ```bash
 docker compose up --build
@@ -200,65 +43,294 @@ docker compose up --build
 
 Docker Compose автоматически:
 
-1. Собирает образ на основе Python 3.11.9.
-2. Устанавливает зависимости из requirements.txt.
-3. Передаёт настройки S3 через переменные окружения.
-4. Запускает скрипт обучения.
-5. Сохраняет обученный Pipeline в Docker Volume.
-6. Завершает контейнер с кодом 0 при успешном обучении.
+1. Собирает образы сервисов train и api.
+2. Загружает исходные данные из S3.
+3. Обучает sklearn Pipeline.
+4. Рассчитывает метрики на тестовой выборке.
+5. Сохраняет модель в общий Docker Volume.
+6. Завершает контейнер обучения с кодом 0.
+7. Запускает API и загружает сохраненную модель.
 
-### Проверка результатов
+Документация API доступна по адресу:
 
-Проверка статуса контейнера:
+http://localhost:8000/docs
+
+Проверка состояния сервиса:
+
+http://localhost:8000/health
+
+## Архитектура
+
+```mermaid
+flowchart TD
+    S3["Yandex Object Storage"]
+    ENV["Local .env"]
+    TRAIN["Docker: train"]
+    VOLUME["Docker Volume: model_artifacts"]
+    API["Docker: api / FastAPI"]
+    CLIENT["HTTP Client"]
+
+    S3 --> TRAIN
+    ENV --> TRAIN
+    TRAIN -->|"Save model.pkl"| VOLUME
+    VOLUME -->|"Load model.pkl, read-only"| API
+    TRAIN -.->|"Successful completion"| API
+    CLIENT <-->|"HTTP / JSON"| API
+```
+
+Сервис train выполняет Batch-обучение и завершается после сохранения модели.
+
+Сервис api запускается только после успешного завершения train благодаря условию `service_completed_successfully`.
+
+API загружает модель при старте и не выполняет повторное обучение.
+
+## Источник данных
+
+Используются данные Airbnb, размещенные в Yandex Object Storage.
+
+- Bucket: `mlops26-course-bucket`
+- Object key: `prepared/listings.csv`
+- Endpoint: `https://storage.yandexcloud.net`
+- Region: `ru-central1`
+
+Данные загружаются напрямую из S3 с помощью boto3.
+
+Размер использованного датасета: 20 151 строк, 13 столбцов.
+
+## Модель
+
+Задача машинного обучения - регрессия: предсказание стоимости аренды жилья.
+
+Алгоритм: `LinearRegression`.
+
+Числовые признаки:
+
+- `accommodates` — количество гостей;
+- `bedrooms` — количество спален;
+- `beds` — количество кроватей.
+
+Категориальный признак:
+
+- `room_type` — тип жилья.
+
+Целевая переменная: `price`.
+
+## Предобработка
+
+Для числовых признаков используется SimpleImputer со стратегией median.
+
+Для категориального признака используются SimpleImputer со стратегией most_frequent и OneHotEncoder с `handle_unknown="ignore"`.
+
+Преобразования объединены с помощью ColumnTransformer.
+
+Предобработка и модель входят в единый sklearn Pipeline.
+
+Данные разделяются на train и test в пропорции 80/20 с `random_state=42`. Все обучаемые преобразования настраиваются только на тренировочной выборке.
+
+## Метрики
+
+| Метрика | Значение |
+|---|---:|
+| MAE | 121.01 |
+| RMSE | 337.08 |
+| R² | 0.1281 |
+
+Модель является базовой. Максимизация качества предсказаний не является основной целью проекта.
+
+## REST API
+
+| Метод | Эндпоинт | Назначение |
+|---|---|---|
+| GET | `/` | Информация о сервисе |
+| GET | `/health` | Проверка работоспособности |
+| POST | `/predict` | Предсказание цены |
+| GET | `/docs` | Swagger UI |
+
+### Пример запроса
+
+POST `/predict`
+
+```json
+{
+  "accommodates": 4,
+  "bedrooms": 2,
+  "beds": 2,
+  "room_type": "Entire home/apt"
+}
+```
+
+Пример запроса через curl:
+
+```bash
+curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{"accommodates":4,"bedrooms":2,"beds":2,"room_type":"Entire home/apt"}'
+```
+
+Пример для Windows PowerShell:
+
+```powershell
+$body = @{
+    accommodates = 4
+    bedrooms = 2
+    beds = 2
+    room_type = "Entire home/apt"
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+    -Uri "http://localhost:8000/predict" `
+    -Method Post `
+    -ContentType "application/json" `
+    -Body $body
+```
+
+Ожидаемый ответ для использованного датасета:
+
+```json
+{
+  "predicted_price": 320.04
+}
+```
+
+API выполняет валидацию входных данных с помощью Pydantic.
+
+Поля bedrooms и beds могут принимать null. Пропуски обрабатываются сохраненным Pipeline.
+
+Некорректные запросы отклоняются с HTTP-статусом 422.
+
+## Структура проекта
+
+```text
+airbnb-mlops/
+├── src/
+│   ├── __init__.py
+│   ├── data.py
+│   ├── train.py
+│   └── api.py
+├── 01_read_data.ipynb
+├── 01_training.ipynb
+├── 02_pipeline.ipynb
+├── Dockerfile.train
+├── Dockerfile.api
+├── compose.yaml
+├── requirements.txt
+├── .env.example
+├── .gitignore
+├── .dockerignore
+└── README.md
+```
+
+## Jupyter Notebooks
+
+- `01_read_data.ipynb` — чтение данных из S3 и демонстрация локального fallback.
+- `01_training.ipynb` — подготовка данных, обучение базовой модели и оценка качества.
+- `02_pipeline.ipynb` — создание sklearn Pipeline, сериализация, загрузка и проверка предсказаний.
+
+Для локального запуска используется Python 3.11.9.
+
+Создание виртуального окружения:
+
+```bash
+python -m venv .venv
+```
+
+Активация в Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+Активация в Linux / macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+Установка зависимостей:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+После настройки `.env` откройте соответствующий ноутбук, выберите Kernel из `.venv` и выполните все ячейки.
+
+## Локальное обучение
+
+```bash
+python -m src.train
+```
+
+Скрипт загружает данные из S3, выполняет подготовку данных, обучает Pipeline, рассчитывает метрики и сохраняет артефакт в `artifacts/model.pkl`.
+
+Локальный запуск API после обучения:
+
+```bash
+python -m uvicorn src.api:app --host 127.0.0.1 --port 8000
+```
+
+## Хранение модели
+
+Обученный Pipeline сериализуется с помощью pickle.
+
+В Docker модель сохраняется в `/artifacts/model.pkl` внутри именованного Volume `model_artifacts`.
+
+Оба контейнера используют общий Volume. Для API он подключается в режиме read-only.
+
+Артефакт модели не хранится в Git и создается автоматически при обучении.
+
+## Управление Docker Compose
+
+Просмотр состояния сервисов:
 
 ```bash
 docker compose ps -a
 ```
 
-Просмотр логов обучения:
+Просмотр логов:
 
 ```bash
 docker compose logs train
+docker compose logs api
 ```
 
-Проверка сохранённого артефакта:
-
-```bash
-docker compose run --rm --no-deps train ls -lh /artifacts
-```
-
-### Хранение модели
-
-Обученный Pipeline сохраняется в `/artifacts/model.pkl` внутри именованного Docker Volume `model_artifacts`.
-
-Volume существует независимо от контейнера и сохраняется после выполнения:
+Остановка и удаление контейнеров с сохранением модели:
 
 ```bash
 docker compose down
 ```
 
-Для удаления контейнеров вместе с артефактом модели используется:
+Полное удаление контейнеров и Volume проекта:
 
 ```bash
 docker compose down -v
 ```
 
-### Безопасность
+Последняя команда удаляет обученную модель из Docker Volume.
 
-Ключи доступа к S3 передаются контейнеру через переменные окружения из локального файла `.env`.
+Для повторного запуска с нуля:
 
-Файл `.env`, исходные данные и артефакты модели исключены из Git и контекста сборки Docker.
+```bash
+docker compose up --build
+```
 
-Секреты не сохраняются в Dockerfile, Docker-образе или compose.yaml.
+## Безопасность
 
+- Ключи доступа к S3 передаются через переменные окружения.
+- Файл `.env` исключен из Git и контекста сборки Docker.
+- Сервис API не получает ключи доступа к S3.
+- Volume модели подключается к API в режиме read-only.
+- Исходные данные и бинарные артефакты не хранятся в Git.
 
 ## Этапы реализации
 
-- [x] Создание репозитория и настройка окружения.
-- [x] Чтение данных из S3.
-- [x] Обучение ML-модели.
-- [x] Создание sklearn Pipeline.
-- [x] Docker Batch.
-- [ ] FastAPI и Docker Compose.
+- [x] Настройка GitHub-репозитория и чтение S3.
+- [x] Обучение базовой ML-модели.
+- [x] Создание воспроизводимого sklearn Pipeline.
+- [x] Контейнеризация Batch-обучения.
+- [x] Реализация FastAPI и Docker Compose.
 
-Каждый этап реализуется в отдельной feature-ветке с последующим Pull Request в main.
+Каждый этап реализуется в отдельной Git-ветке с последующим Pull Request и слиянием в main.
+
+## Используемые технологии
+
+Python, pandas, NumPy, scikit-learn, boto3, Jupyter Notebook, pickle, FastAPI, Pydantic, Uvicorn, Docker, Docker Compose, Git и GitHub.
